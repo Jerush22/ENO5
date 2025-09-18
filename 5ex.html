@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f4f4f4;
+            margin: 0;
+        }
+
+        .converter-container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 350px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .input-group, .select-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="number"], select {
+            width: calc(100% - 20px);
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .currency-selectors {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .currency-selectors .select-group {
+            flex: 1;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #333;
+        }
+
+        #convertedAmount {
+            font-weight: bold;
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="converter-container">
+        <h1>Currency Converter</h1>
+
+        <div class="input-group">
+            <label for="amount">Amount:</label>
+            <input type="number" id="amount" value="100" min="0">
+        </div>
+
+        <div class="currency-selectors">
+            <div class="select-group">
+                <label for="fromCurrency">From:</label>
+                <select id="fromCurrency">
+                    <option value="USD">US Dollar (USD)</option>
+                    <option value="EUR">Euro (EUR)</option>
+                    <option value="GBP">British Pound (GBP)</option>
+                    <option value="INR">Indian Rupee (INR)</option>
+                </select>
+            </div>
+
+            <div class="select-group">
+                <label for="toCurrency">To:</label>
+                <select id="toCurrency">
+                    <option value="INR">Indian Rupee (INR)</option>
+                    <option value="USD">US Dollar (USD)</option>
+                    <option value="EUR">Euro (EUR)</option>
+                    <option value="GBP">British Pound (GBP)</option>
+                </select>
+            </div>
+        </div>
+
+        <button id="convertBtn">Convert</button>
+
+        <div class="result">
+            <p>Converted Amount: <span id="convertedAmount"></span></p>
+        </div>
+    </div>
+
+    <script>
+        const amountInput = document.getElementById('amount');
+        const fromCurrencySelect = document.getElementById('fromCurrency');
+        const toCurrencySelect = document.getElementById('toCurrency');
+        const convertBtn = document.getElementById('convertBtn');
+        const convertedAmountSpan = document.getElementById('convertedAmount');
+
+        // **IMPORTANT: Replace 'YOUR_API_KEY' with your actual API key from a service like ExchangeRate-API.com**
+        const API_KEY = 'YOUR_API_KEY'; //
+        const API_BASE_URL = `https://v6.exchangerate-api.com/v6/${API_KEY}/latest/`; //
+
+        async function convertCurrency() {
+            const amount = amountInput.value;
+            const fromCurrency = fromCurrencySelect.value;
+            const toCurrency = toCurrencySelect.value;
+
+            if (amount <= 0) {
+                convertedAmountSpan.textContent = 'Please enter a valid amount.';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}${fromCurrency}`);
+                const data = await response.json();
+
+                if (data.result === 'success') {
+                    const exchangeRate = data.conversion_rates[toCurrency];
+                    if (exchangeRate) {
+                        const convertedAmount = (amount * exchangeRate).toFixed(2);
+                        convertedAmountSpan.textContent = `${convertedAmount} ${toCurrency}`;
+                    } else {
+                        convertedAmountSpan.textContent = 'Exchange rate not available for selected currencies.';
+                    }
+                } else {
+                    convertedAmountSpan.textContent = 'Error fetching exchange rates. Please check your API key and try again.';
+                    console.error('API Error:', data['error-type']);
+                }
+            } catch (error) {
+                convertedAmountSpan.textContent = 'An error occurred. Please try again later.';
+                console.error('Fetch Error:', error);
+            }
+        }
+
+        // Event Listeners
+        convertBtn.addEventListener('click', convertCurrency);
+
+        // Initial conversion on page load (optional)
+        document.addEventListener('DOMContentLoaded', convertCurrency);
+    </script>
+</body>
+</html>
